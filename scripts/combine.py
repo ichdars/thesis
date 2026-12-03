@@ -30,5 +30,19 @@ def merge(log_data: Path, cnfstats_gbd: pd.DataFrame):
     if just_cnf:
         print(f"{len(just_cnf)} gbd-instances have no corresponding logfiles, e.g.{just_cnf[:3]}")
 
+    with open("skipped_files.txt", "w") as file:
+
+        if just_logs:
+            file.write("Logfiles without corresponding GBD-Instance:\n")
+
+            for log in just_logs:
+                file.write(f"{log}\n")
+
+        if just_cnf:
+            file.write("GBD-Instances without corresponding Logfile:\n")
+
+            for instance in just_cnf:
+                file.write(f"{instance}\n")
+
 
     return merged[merged["_merge"] == "both"].drop(columns="_merge")

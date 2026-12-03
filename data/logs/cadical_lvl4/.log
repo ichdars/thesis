@@ -1,0 +1,9 @@
+c run.sh: index                
+c run.sh: benchmark            
+c run.sh: path                 /usr/local/lradisk1/Benchmarks/sat/sc2024-preprocessed/preprocessed-kissat100k/-pre100k.cnf.xz
+c run.sh: job                  
+c run.sh: task                 
+c run.sh: host                 Pro9vonMaxi
+c run.sh: cpu                  12th Gen Intel(R) Core(TM) i5-1235U
+c run.sh: os                   Linux Pro9vonMaxi 5.15.167.4-microsoft-standard-WSL2 #1 SMP Tue Nov 5 00:21:55 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+c run.sh: finished             Tue Dec  1 12:17:22 CET 2026

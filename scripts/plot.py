@@ -3,7 +3,7 @@ import numpy as np
 from argparse import ArgumentParser
 from pathlib import Path
 import pandas as pd
-
+from scipy.stats import spearmanr
 
 def load_combined(csv: Path) -> pd.DataFrame:
     if not csv.exists():
@@ -82,14 +82,14 @@ def family_to_size_plot(data: pd.DataFrame, solver: str, min_fams: int = 5, size
         group = data[data["family"] == family ]
         sat = group[group["status"] == "SATISFIABLE" ]
         unsat = group[group["status"] == "UNSATISFIABLE" ]
-        unknown = group[group["status"] == "UNKNWON"]
+        unknown = group[group["status"] == "UNKNOWN"]
 
         color = colors[index % 10]
         marker = markers[index // 10 % 2]
 
         ax.scatter(sat[size_stat], sat["real_time"], marker=marker, s=22, color=color, alpha=0.8, zorder=3, label=f"{family} (n={fam_count[family]})")
-        ax.scatter(unsat[size_stat], unsat["real_time"], marker=marker, s=22, facecolor="none", edgecolors=color, zorder=3)
-        ax.scatter(unknown[size_stat], unknown["real_time"], marker=marker, s=22, facecolor="none", edgecolors=color, zorder=3)
+        ax.scatter(unsat[size_stat], unsat["real_time"], marker=marker, s=22, color=color, edgecolors=color, zorder=3)
+        ax.scatter(unknown[size_stat], unknown["real_time"], marker=marker, s=22, color="none", edgecolors=color, zorder=3)
         
     ax.axhline(time_limit, linestyle="--", color="grey", linewidth=1)
 
@@ -107,12 +107,16 @@ def family_to_size_plot(data: pd.DataFrame, solver: str, min_fams: int = 5, size
     return fig
 
 
-def stat_box_plot(data: pd.DataFrame, solver: str, time_limit: int = 5000, min_fams: int = 5, stat: str = "cs_bytes", x_label: str = "Bytes (from GBD cnf)"):
+def stat_box_plot(data: pd.DataFrame, solver: str, time_limit: int = 5000, min_fams: int = 5, stat: str = "cs_bytes", x_label: str | None = None):
+
+    if x_label is None:
+        x_label = stat 
 
     data = data[data["solver"] == solver].dropna(subset=[stat])
+    data = data[data[stat] > 0]
 
     low = int(np.floor(np.log10(data[stat].min())))
-    high = int(np.ceil(np.log10(data[stat].max())))
+    high = int(np.ceil(np.log10(data[stat].max()))) + 1
     edges = 10.0 ** np.arange(low, high + 1)
     data = data.assign(bin=pd.cut(data[stat], edges, right=False)) # type: ignore   
     bins = data["bin"].cat.categories
@@ -148,15 +152,93 @@ def stat_box_plot(data: pd.DataFrame, solver: str, time_limit: int = 5000, min_f
 
     fig.tight_layout()
 
-    return fig 
+    return fig
 
 
-if __name__ == "__main__": 
+def spearman_ci(x, y, rng, n_boot: int = 2000):
+    """Spearman rho plus 95% percentile bootstrap interval (pairs resampled together)."""
+    x, y = np.asarray(x), np.asarray(y)
+    rho = spearmanr(x, y)[0]
+    idx = rng.integers(0, len(x), size=(n_boot, len(x)))
+    boot = np.array([spearmanr(x[i], y[i])[0] for i in idx])
+    low, high = np.nanpercentile(boot, [2.5, 97.5])
+    return rho, low, high
+
+CNF_STATS = ["cs_variables", "cs_clauses", "cs_literals", "cs_bytes", "cs_clause_variable_ratio",
+             "cs_smallest_size", "cs_median_size", "cs_average_size", "cs_largest_size",
+             "cs_smallest_size_count", "cs_largest_size_count", "cs_sum_of_size_squares",
+             "cs_maximum_literal_occurrence", "cs_maximum_variable_occurrence"]
+
+
+def runtime_data(data: pd.DataFrame, time_limit: float):
+    """Timeouts: capped at the limit (all share the top rank). Crashes (UNKNOWN well before the limit): dropped."""
+    data = data.dropna(subset=["real_time"])
+    solved = data["status"].isin(["SATISFIABLE", "UNSATISFIABLE"])
+    data = data[solved | (data["real_time"] >= 0.95 * time_limit)]
+    return data.assign(runtime=data["real_time"].clip(upper=time_limit))
+
+
+def rho_plot(table: pd.DataFrame, labels: list[str], title: str, xlabel: str):
+    """Dot plot of rho with interval, one row per entry of the (sorted) table."""
+    y = np.arange(len(table))
+    xerr = [(table["rho"] - table["low"]).clip(lower=0), (table["high"] - table["rho"]).clip(lower=0)]
+
+    fig, ax = plt.subplots(figsize=(7, 0.35 * len(table) + 1.5))
+    ax.errorbar(table["rho"], y, xerr=xerr, fmt="o", color="tab:blue", capsize=3)
+    ax.axvline(0, linestyle="--", color="gray", linewidth=1)
+
+    ax.set_yticks(y, labels=labels)
+    ax.set_xlim(-1, 1)
+    ax.set_xlabel(xlabel)
+    ax.set_title(title)
+    ax.grid(axis="x", alpha=0.3)
+
+    fig.tight_layout()
+
+    return fig
+
+
+def spearman_plot(data: pd.DataFrame, solver: str, stat: str = "cs_bytes", min_fams: int = 10, time_limit: float = 5000, n_boot: int = 2000):
+    """One stat vs. runtime, one row per family."""
+    data, _ = prepare(data, solver=solver, min_size=min_fams)
+    data = runtime_data(data.dropna(subset=[stat]), time_limit)
+
+    rng = np.random.default_rng(0)
+    rows = [(family, len(group), *spearman_ci(group[stat], group["runtime"], rng, n_boot)) for family, group in data.groupby("family")]
+    table = pd.DataFrame(rows, columns=["family", "n", "rho", "low", "high"]).sort_values("rho")
+
+    fig = rho_plot(table, [f"{f} (n={n})" for f, n in zip(table["family"], table["n"])],
+                   f"{solver}: {stat} vs. runtime per family (families with n >= {min_fams})",
+                   f"Spearman rho ({stat} vs. runtime), 95% bootstrap interval")
+
+    return fig, table
+
+
+def spearman_stats_plot(data: pd.DataFrame, solver: str, stats: list[str] = CNF_STATS, time_limit: float = 5000, n_boot: int = 2000):
+    """Each stat vs. runtime, all instances pooled (families ignored), one row per stat."""
+    data = runtime_data(data[data["solver"] == solver], time_limit)
+
+    rng = np.random.default_rng(0)
+    rows = []
+    for stat in stats:
+        group = data.dropna(subset=[stat])
+        rows.append((stat, len(group), *spearman_ci(group[stat], group["runtime"], rng, n_boot)))
+    table = pd.DataFrame(rows, columns=["stat", "n", "rho", "low", "high"]).sort_values("rho")
+
+    fig = rho_plot(table, [s.removeprefix("cs_") for s in table["stat"]],
+                   f"{solver}: CNF stats vs. runtime, all instances (n={table['n'].max()})",
+                   "Spearman rho (stat vs. runtime), 95% bootstrap interval")
+
+    return fig, table
+
+
+if __name__ == "__main__":
     parser: ArgumentParser = ArgumentParser()
     parser.add_argument("--csv", type=Path)
     parser.add_argument("--o", type=Path, help="Directory to save the plot")
     parser.add_argument("--solver", type=str, default="cadical")
     parser.add_argument("--stat", type=str, help="stat to do the boxplot with", default="cs_bytes")
+    parser.add_argument("--box_only", action="store_true", help="flag to only run the boxplot for a given cnfstat")
 
     args = parser.parse_args()
 
@@ -164,13 +246,29 @@ if __name__ == "__main__":
     real_time_plot = family_to_realtime_plot(df, args.solver)
     family_size_plot = family_to_size_plot(df, args.solver)
     box_plot = stat_box_plot(df, args.solver, stat=args.stat)
+    spearman, spearman_table = spearman_plot(df, args.solver, stat=args.stat)
+    stats_spearman, stats_spearman_table = spearman_stats_plot(df, args.solver)
+    print(spearman_table.to_string(index=False))
+    print(stats_spearman_table.to_string(index=False))
+
+    if not args.box_only:
+        real_time_plot.savefig(args.o / "families" / f"runtime_family_{args.solver}.pdf", bbox_inches="tight")
+        family_size_plot.savefig(args.o / "families" / f"family_size_{args.solver}.pdf", bbox_inches="tight")        
 
     if args.o is not None:
-        args.o.mkdir(parents=True, exist_ok=True)
-        (args.o / "families").mkdir(parents=True, exist_ok=True)
+
         (args.o / "cnfstats").mkdir(parents=True, exist_ok=True)
-        real_time_plot.savefig(args.o / "families" / f"runtime_family_{args.solver}.pdf", bbox_inches="tight")
-        family_size_plot.savefig(args.o / "families" / f"family_size_{args.solver}.pdf", bbox_inches="tight")
-        box_plot.savefig(args.o / "cnfstats" / f"bytes_boxplot_{args.solver}.pdf", bbox_inches="tight")
+        box_plot.savefig(args.o / "cnfstats" / f"{args.stat}_boxplot_{args.solver}.pdf", bbox_inches="tight")
+        spearman.savefig(args.o / "cnfstats" / f"{args.stat}_spearman_{args.solver}.pdf", bbox_inches="tight")
+        spearman_table.to_csv(args.o / "cnfstats" / f"{args.stat}_spearman_{args.solver}.csv", index=False)
+        stats_spearman.savefig(args.o / "cnfstats" / f"all_stats_spearman_{args.solver}.pdf", bbox_inches="tight")
+        stats_spearman_table.to_csv(args.o / "cnfstats" / f"all_stats_spearman_{args.solver}.csv", index=False)
+
+        if not args.box_only:
+            args.o.mkdir(parents=True, exist_ok=True)
+            (args.o / "families").mkdir(parents=True, exist_ok=True)
+            (args.o / "cnfstats").mkdir(parents=True, exist_ok=True)
+            real_time_plot.savefig(args.o / "families" / f"runtime_family_{args.solver}.pdf", bbox_inches="tight")
+            family_size_plot.savefig(args.o / "families" / f"family_size_{args.solver}.pdf", bbox_inches="tight")
     else:
         plt.show()
