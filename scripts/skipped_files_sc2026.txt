@@ -1,0 +1,8 @@
+Logfiles without corresponding GBD-Instance:
+ACG-20-10p1
+ak128modbtbg2msisc
+bench_1277.smt2
+GBD-Instances without corresponding Logfile:
+ACG-20-10p1.cnf.xz,g2-ACG-20-10p1
+ak128modbtbg2msisc.cnf.xz,g2-ak128modbtbg2msisc
+bench_1277.smt2.cnf.xz,bench_1278.smt2

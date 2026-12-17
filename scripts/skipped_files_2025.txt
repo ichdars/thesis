@@ -1,0 +1,16 @@
+Logfiles without corresponding GBD-Instance:
+bp4_AM_IXA_FPBLE.normalised
+bp4_CB_LP_FPBLE.normalised
+bp4_CSO_LP_FPBLE_ZR_YS.normalised
+goldcrest-and-11
+goldcrest-and-14
+veer_axi_yosyshq_appnote_123_veer_axi-p06_transition
+x-epic_a19-p15_transition
+GBD-Instances without corresponding Logfile:
+bp4_AM_IXA_FPBLE.normalised.cnf.xz,bp4_BC012_AM_IXA_FPBLE.normalised
+bp4_CB_LP_FPBLE.normalised.cnf.xz,bp4_TCO_CB_LP_FPBLE.normalised
+bp4_CSO_LP_FPBLE_ZR_YS.normalised.cnf.xz,bp4_TCO_CSO_LP_FPBLE_ZR_YS.normalised
+goldcrest-and-11.cnf.xz,goldcrest-or-11.cnf.xz,goldcrest-xor-11
+goldcrest-and-14.cnf.xz,goldcrest-or-14.cnf.xz,goldcrest-xor-14
+veer_axi_yosyshq_appnote_123_veer_axi-p06_transition.cnf.xz,veer_axi_yosyshq_appnote_123_veer_axi-p23_transition
+x-epic_a19-p15_transition.cnf.xz,x-epic_a19-p16_transition

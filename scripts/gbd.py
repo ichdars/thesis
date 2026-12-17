@@ -65,4 +65,6 @@ def load_data_frame(dbs: list[str] = ['../data/meta.db','../data/base.db'], trac
 
     validate(casted)
 
+    casted = casted.with_columns(pl.col("filename").str.split(",")).explode("filename")
+
     return casted, hashes
