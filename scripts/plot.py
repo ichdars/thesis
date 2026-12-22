@@ -247,8 +247,10 @@ def spearman_plot(data: pd.DataFrame, solver: str, time_metric: str = "real_time
     return fig, table
 
 
-def spearman_stats_plot(data: pd.DataFrame, solver: str, time_metric: str = "real_time",stats: list[str] = CNF_STATS, time_limit: float = 5000, n_boot: int = 2000):
+def spearman_stats_plot(data: pd.DataFrame, solver: str, time_metric: str = "real_time",stats: list[str] = CNF_STATS, time_limit: float = 5000, n_boot: int = 2000, min_time: float = 1.0):
     """Each stat vs. runtime, all instances pooled (families ignored), one row per stat."""
+
+    data = data[data[time_metric] >= min_time]
     data = runtime_data(data[data["solver"] == solver], time_limit, time_metric)
 
     rng = np.random.default_rng(0)

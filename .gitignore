@@ -3,6 +3,7 @@ data/instances/
 *.cnf
 *.cnf.xz
 *.part
+*.log 
 
 /data/cnfstats
 *.out
@@ -19,6 +20,12 @@ __pycache__/
 .venv/
 venv/
 
+
 # Editor / System
 .vscode/
 .DS_Store
+
+
+green/
+
+data
