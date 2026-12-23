@@ -40,9 +40,17 @@ For the evaluation in this work there are four relevant parts in a logfile.
 Based on the data described above, the respective Incstances name, result, solve-time and ticks get extracted the definition of each measurement is described in \autoref{sec:Messgrößen}
 
 The name of every instance in the logfile is equivalent to the filename in the GBD without the \texttt{.cnf.xz} ending. By the conincidence of the benchmarks name,
-the logfile, the GBD-meat and the cnfstats will be combined as one row into a CSV file. 
+the logfile, the GBD-meat and the cnfstats will be combined as one row into a CSV file.
 
 \subsection{CNFstats}
+
+CNFstats are metadata which describe different measurements of every GBD-instances cnf file, for example the benchmarks size in bytes or the number of variables.
+The cnfstats are calculated using Armin Bieres cnf stat script. \todo[inline]{Schauen wie mann das script korrekt referenziert}
+THe scripts calculates syntactical values for every cnf file in DIMACS-formmat. \todo[inline]{erklären wieso script und nicht von der gbd}
+
+The cnfstats script was ran on every DIMACS-File of every benchmark downloaded from Global Benchmark Database. The output of the cnfstats script will be stored in a CSV File.
+
+The following table shows the cnfstats calculated by the script mentioned above, the table only contains the relevant stats for this work, the question whhich stat is important, which not and why will be awensered in \todo[inline]{stelle referenzieren an denen die spareman stats erklärt}
 
 \subsection{Messgrößen}\label{Messgrößen}
 
