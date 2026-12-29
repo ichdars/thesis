@@ -66,7 +66,59 @@ Solve Time and ticks are extracted from the solvers Logfiles, while the size of 
         both the comments as well as the headers of the file.
 \end{description}
 
+\subsection{Datenbereinigung}
+
+\todo[inline]{Entscheiden was ich mit dieser sektion mache}
+
+\subsection{Methodology}
+
+\todo[inline]{einleitungstext hinzufügen}
+
+\subsubsection{Spearman rank correlation}\label{sec:speareman}
+
+In general the spearman rank correlation coeffiecent measures the correlation between two things by using ranks instead of concrete values.
+The rank correlation coeffiecent rho is calculated like this
+
+\begin{equation}
+    \rho =
+    \frac{\sum_{i = 1}^{n} \bigl(\operatorname{rg}(x_i) - \overline{\operatorname{rg}(x)}\bigr)
+        \bigl(\operatorname{rg}(y_i) - \overline{\operatorname{rg}(y)}\bigr)}
+    {\sqrt{\sum_{i=1}^{n} \bigl(\operatorname{rg}(x_i) - \overline{\operatorname{rg}(x)}\bigr)^2}
+        \sqrt(\sum_{i=1}^{n} \bigl(\operatorname{rg}(y_i) - \overline{\operatorname{rg}(y)}\bigr)^2)}
+    \label{eq:speareman}
+\end{equation}
+
+\todo[inline]{parameter erklären}
+
+I used the speareman correlation coeffiecent to measure the correlation between each cnfstat and the solvers runtime to see if there is any non trivial
+influence between the form of the cnf problem and the solvers result, in particular the speareman correlation coeffiecent only requires a monoton and not linear
+correlation between the measurements which fits this problem very well. With this method also timeouts can be noticed since every instance with reached the timeout limit just gets the highest possible rank.
+The speareman correlation plots were implemented using the python scipy library, in detail the module scipy, scipy.stats.spearmanr.
+
+\subsubsection{Linear regression in log log space}\label{sec:loglog}
+
+This method draws a linear slope through the squares of the log10 values of the instances solving time. The slopes increase represents the exponnent of a power.
+This means, if the number of bytes increases by 10. This means if the increase is zero the stat is independet of the realtime and if the increase is 1
+the the stat grows proportional with the solving time.
+
+\begin{equation}
+    \log_{10}\!\left(\frac{\text{Ticks}_i}{\text{Solve-Zeit}_i}\right)
+    = \beta_0 + \beta_1 \log{10}\!\left(\text{Bytes}_i\right) + \varepsilon_i
+    \label{eq:loglog}
+\end{equation}
+
+\todo[inline]{einleitungstext hinzufügen}
+
+In addtion to the speareman correlation coeffiecent this method not only tells if there is a correlation between two measurements
+it can also tell in which way two measurements can scalw w.r.t to each other. 
+
+
+\subsubsection{Percentile-Bootstrap and cluster Bootstrap}\label{sec:bootstrap}
+
+\todo[inline]{kacka}
+
+\subsubsection{}
+
 
 \todo[inline]{Ergänzen ob nur Cadical oder auch Kissat}
 \todo[inline]{Cadical 3.0 Paper als Zitatsqulle ergänzen}
-

@@ -1,12 +1,24 @@
-\section{Ergebnisse}\label{sec:results}
+\section{Results}\label{sec:results}
 
-\subsection{globales Skalierungsverhalten}\label{sec:Skalierungsverhalten}
+\subsection{global scalingbehavior}\label{sec:scaling}
 
-\subsection{Korrelation zu cnfstats}\label{Korrelationzucnfstats}
+\subsubsection{Ticks and Instance size}\label{sec:ticks}
 
-\subsection{Skalierung innerhalb der Familien}\label{}
+If you look at the CaDiCal instances you cann see that the solving time does not necesarily increase with the problem size, since Cadical also counts ticks
+you can also ask if this statement also holds for the ticks.
 
-\subsection{Profiliing}\label{}
+\begin{figure}[tbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{cs_bytes_scale_cadical}
+    \caption{Ticks vs Instance and time vs instance size on sc2024}
+    \label{fig:ticks-bytes}
+\end{figure}
 
-\subsection{Validierung auf sc2025 und sc2026}
+\subsection{Correlation between runtime and cnfstats}\label{sec:Korrelationzucnfstats}
+
+\subsection{Scaling behavior within families}\label{sec:families}
+
+\subsection{Profiliing}\label{sec:profiles}
+
+\subsection{Validation}\label{sec:validation}
 
