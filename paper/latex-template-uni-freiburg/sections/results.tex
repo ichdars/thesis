@@ -16,6 +16,55 @@ you can also ask if this statement also holds for the ticks.
 
 \subsection{Correlation between runtime and cnfstats}\label{sec:Korrelationzucnfstats}
 
+Up to this point I only looked at the correlation between bytes and a certain time metric in SAT solving. But as mentioned in \autoref{sec:data:}
+there are a lot more stats that you can calculated from the every cnf formula. So in this section we will look at the correlation between cnfstats calculated from
+the cnf formula and the runtime.
+
+\todo[inline]{welche benutze ich welche nicht und warum}
+
+\begin{table}[tbp]
+    \centering
+    \footnotesize
+    \caption{Sats from \texttt{cnfstats} and their use in this analysis}
+    \label{tab:cnfstats}
+    \begin{tabular}{llc}
+        \toprule
+        Measurement                         & Meaning                                 & Used \\
+        \midrule
+        \texttt{variables}                  & Number of variables                     &??   \\
+        \texttt{clauses}                    & Number of clauses                       &??   \\
+        \texttt{literals}                   & Number of literals in all clauses       &??   \\
+        \texttt{lines}                      & Number of lines in the DIMACS file      &??   \\
+        \texttt{bytes}                      & Size of the unziped DIMACS file         &??   \\
+        \midrule
+        \texttt{clause-variable-ratio}      & Clauses per variable                    &??   \\
+        \texttt{smallest-size}              & length of the smallest clause           &??   \\
+        \texttt{largest-size}               & length of the largest clause            &??   \\
+        \texttt{sum-of-size-squares}        &??                                      &??   \\
+        \texttt{maximum-literal-occurence}  & most frequent occuring literal          &??   \\
+        \texttt{maximum-variable-occurence} & most frequent occuring variable         &??   \\
+        \texttt{duplicated}                 & Duplicated literals in one clause       &??   \\
+        \texttt{clashing}                   & Literal and negation in a single clause &??   \\
+        \midrule
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+For every cnfstat a the speareman correlation coeffiecent is calculated between the stat and the runtime over all instances over the benchmark set sc2024
+from the SAT competition 2024. There are? benchmarks which reached the timeout limit of 5000 s and share the highest rank. 
+
+\todo[inline]{Zahlen ergänzen}
+
+This let to the following result
+
+\begin{figure}[tbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{all_stats_spearman_cadical}
+    \caption{Ticks vs Instance and time vs instance size on sc2024}
+    \label{fig:speareman-allstats}
+\end{figure}
+
+
 \subsection{Scaling behavior within families}\label{sec:families}
 
 \subsection{Profiliing}\label{sec:profiles}

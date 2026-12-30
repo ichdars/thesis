@@ -20,22 +20,24 @@
     tracking=true,
     kerning=true
 ]{microtype}
+
+\usepackage[numbers, sort&compress]{natbib}
+
 \microtypecontext{spacing=nonfrench}
 \sloppy
 
 % UTILITIES
-
 \usepackage{amsmath, amsthm, amsfonts, mathtools}
 \usepackage{siunitx}
 \usepackage{hyperref}
 \usepackage[all]{hypcap} % to show the full figure when clicking on it's reference
 \usepackage[dvipsnames]{xcolor}
 \usepackage{graphicx}
-
 \graphicspath{
     {../../../results/plots/main_2024/ticks/}
     {../../../results/plots/main_2024/families/}
     {../../../results/plots/main_2024/solve_time/}
+    {../../../results/plots/main_2024/cnfstats/}
 }
 
 \usepackage[labelfont=bf, labelsep=colon, format=hang]{caption} % Make image captions nicer
